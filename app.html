@@ -11,6 +11,19 @@ form,article,select{min-width:0;max-width:100%}
 .size{border-top:1px solid #6795a1;padding-top:18px;margin-top:22px}
 output{display:block;font:32px Georgia;margin:8px 0;color:#ffe0b6}
 details{margin:22px 0 40px}summary{cursor:pointer;font-weight:700}
+
+.compare{border-top:1px solid #99b7b2;margin-top:32px;padding-top:10px}
+.compare label{display:block;max-width:430px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pair>div{background:#e0ede6;padding:clamp(14px,3vw,30px);border-radius:16px}
+.pair>div+div{background:#f5e5d4}
+.pair small{font:bold 12px monospace;color:#164c4f;letter-spacing:1px}
+.pair h3{font:clamp(22px,4vw,34px) Georgia;margin:10px 0}
+.pair b{color:#075c60}
+.pair p:last-child{margin-bottom:0}
+select,button{cursor:pointer}
+select:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #bc552a;outline-offset:2px}
+@media(max-width:540px){.pair{gap:8px;font-size:14px}.pair>div{padding:12px;overflow-wrap:anywhere}.pair small{font-size:10px}article{padding:20px}select{padding:10px}}
 </style>
 <main><a href="scratch.html">← Surfing notes</a><h1>Board finder</h1>What do you want out of your next session? Choose your conditions, then enter your weight for a starting volume.
 <section><form id="choices">
@@ -28,7 +41,11 @@ details{margin:22px 0 40px}summary{cursor:pointer;font-weight:700}
 <p id="why"></p><small>TRADE-OFF</small><p id="trade"></p>
 <div class="size"><small>STARTING VOLUME</small><output id="liters" for="weight skill unit"></output><span id="advice"></span></div></article></section>
 
-<details><summary>How is my range calculated?</summary>
+<div class="compare">
+<h2>Compare boards</h2>
+<label>Compare your match with<select id="other"></select></label>
+<div class="pair" aria-live="polite" id="pair"></div>
+</div><details><summary>How is my range calculated?</summary>
 <p>This tool uses rough estimates in liters per kilogram. For a learner on a soft-top it uses 0.9–1.1. For a longboard it uses 0.8–1.0, a mid-length 0.55–0.75, a fish 0.45–0.6 and a shortboard 0.35–0.45. The ranges are design estimates for adult riders, rounded to whole liters.</p>
 <p>Boards with the same volume can feel different. Check the maker’s rider weight limits and try a rental before buying. A local shop can help narrow down length and width for your height and paddling ability.</p></details></main>
 <script>
@@ -46,10 +63,24 @@ let [name,reason,cost,x,y]=boards[i];
 
 const weightBox=document.getElementById('weight');
 const kg=weightBox.valueAsNumber*(unit.selectedIndex?1:0.45359237);
-const range=[[.9,1.1],[.8,1],[.55,.75],[.45,.6],[.35,.45]][i];
+const ranges=[[.9,1.1],[.8,1],[.55,.75],[.45,.6],[.35,.45]];const range=ranges[i];
 const valid=kg>=30 && kg<=180;
 liters.textContent=valid?range.map(r=>Math.round(kg*r)).join('–')+' L':weightBox.value===''&&!weightBox.validity.badInput?'Add your weight':'Check your weight';
 advice.textContent=valid?(s===0?'Look for a wide soft-top near the upper end for more stability.':w===0?'Try the upper end for easier paddling in softer waves.':'Start near the middle and compare how easily you paddle and turn.'):'Estimates cover adult riders from 30 to 180 kg (67 to 396 lb).';
+const other=document.getElementById('other');
+const wanted=other.value;
+other.replaceChildren();
+boards.forEach(([title],k)=>{if(k!==i)other.add(new Option(title,k))});
+other.value=wanted!==''&&Number(wanted)!==i?wanted:String([1,2,1,2,3][i]);
+const pair=document.getElementById('pair');
+pair.replaceChildren();
+for(const k of [i,Number(other.value)]){
+ const col=document.createElement('div');
+ const [title,benefit,limit]=boards[k];
+ const items=[['small',k===i?'YOUR MATCH':'ALTERNATIVE'],['h3',title],['b',valid?ranges[k].map(r=>Math.round(kg*r)).join('–')+' L':''],['p',benefit],['strong','Trade-off'],['p',limit]];
+ for(const [tag,value] of items){if(value){const el=document.createElement(tag);el.textContent=value;col.append(el)}}
+ pair.append(col);
+}
 board.textContent=name;
 why.textContent=(w===2&&s===0?'For learning, look for gentle waves first. ':w===2&&i===2?'Choose a more tapered tail for steeper faces. ':'')+reason;
 trade.textContent=cost;
@@ -60,12 +91,12 @@ stripe.setAttribute('d','M '+(-x+ (i===3?25:0))+' 0 H '+x);
 
 const unit=document.getElementById('unit'),liters=document.getElementById('liters'),advice=document.getElementById('advice');
 let previousUnit=0;
-choices.onsubmit=e=>e.preventDefault();
+document.getElementById('other').onchange=update;choices.onsubmit=e=>e.preventDefault();
 choices.oninput=()=>{
 const field=document.getElementById('weight');
 if(previousUnit!==unit.selectedIndex && field.value!=='')field.value=Number((field.valueAsNumber*(unit.selectedIndex?0.45359237:1/0.45359237)).toFixed(2));
 previousUnit=unit.selectedIndex;
 update();
 };
-choices.onchange=choices.oninput;choices.onreset=()=>{previousUnit=0;setTimeout(update,0)};update();
+choices.onchange=choices.oninput;choices.onreset=()=>{previousUnit=0;document.getElementById("other").value="";setTimeout(update,0)};update();
 </script></html>
