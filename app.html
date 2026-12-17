@@ -2,17 +2,35 @@
 <style>
 *{box-sizing:border-box}body{background:#f9f5e9;color:#073947;font:17px/1.5 system-ui;margin:0}main{width:min(92%,970px);margin:30px auto}a{color:#075c60}h1,h2{font:normal clamp(42px,7vw,74px)/1 Georgia;letter-spacing:-.045em;margin:25px 0 14px}h2{font-size:39px}
 section{display:grid;grid-template-columns:1fr 1fr;gap:25px;margin-top:30px}label{display:block;font-weight:bold}select,button{font:inherit;border:1px solid #8ca7a5;border-radius:10px;padding:13px;width:100%;background:white;color:inherit;margin:6px 0 22px}button{background:#ffb286;cursor:pointer;border:0;font-weight:700}article{background:#064559;color:#fffaf0;border-radius:20px;padding:26px}small{letter-spacing:2px;color:#ffbc92}svg{width:100%;height:105px}button:hover{background:#ffa16c}@media(max-width:700px){section{grid-template-columns:1fr;gap:0}select{margin-bottom:12px}}
+
+input{font:inherit;color:inherit;width:100%;padding:13px;border:1px solid #8ca7a5;border-radius:10px;margin:6px 0}
+.measure{display:grid;grid-template-columns:minmax(0,1fr) 98px;gap:12px}
+.measure select{margin-bottom:6px}
+form,article,select{min-width:0;max-width:100%}
+.hint{font-size:14px;display:block;margin:4px 0 18px}
+.size{border-top:1px solid #6795a1;padding-top:18px;margin-top:22px}
+output{display:block;font:32px Georgia;margin:8px 0;color:#ffe0b6}
+details{margin:22px 0 40px}summary{cursor:pointer;font-weight:700}
 </style>
-<main><a href="scratch.html">← Surfing notes</a><h1>Board finder</h1>What do you want out of your next session? Change any answer to compare boards.
+<main><a href="scratch.html">← Surfing notes</a><h1>Board finder</h1>What do you want out of your next session? Choose your conditions, then enter your weight for a starting volume.
 <section><form id="choices">
 <label>01 &nbsp; Experience<select id="skill"><option>Learning to stand</option><option>Riding down the line</option><option>Linking turns</option></select></label>
 <label>02 &nbsp; Wave shape<select id="wave"><option>Small and soft</option><option>Clean and rolling</option><option>Fast and steep</option></select></label>
 <label>03 &nbsp; Riding style<select id="styleChoice"><option>Glide and catch more waves</option><option>Balance glide and turns</option><option>Make quick turns</option></select></label>
+
+<div class="measure">
+<label>04 &nbsp; Weight<input type="number" id="weight" step="any" min="0" placeholder="Optional" inputmode="decimal" aria-describedby="hint"></label>
+<label>Units<select id="unit"><option>lb</option><option>kg</option></select></label>
+</div><span class="hint" id="hint">Your weight stays in this tab. Switching units converts the number.</span>
 <button type="reset">Reset preferences</button></form>
 <article aria-live="polite"><small>YOUR MATCH</small><h2 id="board"></h2>
 <svg viewBox="0 0 400 110" aria-hidden="true"><g transform="translate(200 55) rotate(-7)"><path id="shape" fill="#ffe0b6"/><path id="stripe" stroke="#d65a32" stroke-width="4"/></g></svg>
-<p id="why"></p><small>TRADE-OFF</small><p id="trade"></p></article></section>
-<p>Use this as a starting point for board shape. For sizing, ask a local surf shop about volume and length for your build.</p></main>
+<p id="why"></p><small>TRADE-OFF</small><p id="trade"></p>
+<div class="size"><small>STARTING VOLUME</small><output id="liters" for="weight skill unit"></output><span id="advice"></span></div></article></section>
+
+<details><summary>How is my range calculated?</summary>
+<p>This tool uses rough estimates in liters per kilogram. For a learner on a soft-top it uses 0.9–1.1. For a longboard it uses 0.8–1.0, a mid-length 0.55–0.75, a fish 0.45–0.6 and a shortboard 0.35–0.45. The ranges are design estimates for adult riders, rounded to whole liters.</p>
+<p>Boards with the same volume can feel different. Check the maker’s rider weight limits and try a rental before buying. A local shop can help narrow down length and width for your height and paddling ability.</p></details></main>
 <script>
 const boards=[
 ['Soft-top','A wide, buoyant platform gives you more time to get your feet under you.','Extra width makes quick rail changes harder.',176,38],
@@ -25,6 +43,13 @@ function update(){
 const [s,w,g]=Array.from(document.querySelectorAll('select'),e=>e.selectedIndex);
 let i=s===0?0:w===2?(s===2&&g>0?4:2):g===0?1:g===2&&w===0?3:g===2&&s===2?4:2;
 let [name,reason,cost,x,y]=boards[i];
+
+const weightBox=document.getElementById('weight');
+const kg=weightBox.valueAsNumber*(unit.selectedIndex?1:0.45359237);
+const range=[[.9,1.1],[.8,1],[.55,.75],[.45,.6],[.35,.45]][i];
+const valid=kg>=30 && kg<=180;
+liters.textContent=valid?range.map(r=>Math.round(kg*r)).join('–')+' L':weightBox.value===''&&!weightBox.validity.badInput?'Add your weight':'Check your weight';
+advice.textContent=valid?(s===0?'Look for a wide soft-top near the upper end for more stability.':w===0?'Try the upper end for easier paddling in softer waves.':'Start near the middle and compare how easily you paddle and turn.'):'Estimates cover adult riders from 30 to 180 kg (67 to 396 lb).';
 board.textContent=name;
 why.textContent=(w===2&&s===0?'For learning, look for gentle waves first. ':w===2&&i===2?'Choose a more tapered tail for steeper faces. ':'')+reason;
 trade.textContent=cost;
@@ -32,5 +57,15 @@ const t=i===3?26:i===4?7:17;
 shape.setAttribute('d','M '+(-x)+' '+(-t)+' Q 0 '+(-y*1.6)+' '+(x-40)+' '+(-y*.65)+' Q '+(i<2?x:x-12)+' '+(i<2?-18:-10)+' '+x+' 0 Q '+(i<2?x:x-12)+' '+(i<2?18:10)+' '+(x-40)+' '+(y*.65)+' Q 0 '+(y*1.6)+' '+(-x)+' '+t+(i===3?' l 25 -26':'')+' Z');
 stripe.setAttribute('d','M '+(-x+ (i===3?25:0))+' 0 H '+x);
 }
-choices.onchange=update;choices.onreset=()=>setTimeout(update,0);update();
+
+const unit=document.getElementById('unit'),liters=document.getElementById('liters'),advice=document.getElementById('advice');
+let previousUnit=0;
+choices.onsubmit=e=>e.preventDefault();
+choices.oninput=()=>{
+const field=document.getElementById('weight');
+if(previousUnit!==unit.selectedIndex && field.value!=='')field.value=Number((field.valueAsNumber*(unit.selectedIndex?0.45359237:1/0.45359237)).toFixed(2));
+previousUnit=unit.selectedIndex;
+update();
+};
+choices.onchange=choices.oninput;choices.onreset=()=>{previousUnit=0;setTimeout(update,0)};update();
 </script></html>
