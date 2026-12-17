@@ -1,0 +1,16 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f9f5e9;color:#073947;font:18px/1.6 system-ui}
+main{width:min(92%,1000px);margin:auto}
+nav,.row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+nav,.block{padding:24px 0;border-bottom:1px solid #94aba7}
+a{color:#075c60;font-weight:650;text-underline-offset:4px}
+.button{display:inline-block;color:white;background:#064559;border-radius:32px;padding:11px 23px;text-decoration:none}
+h1,h2{font:normal clamp(42px,8vw,90px)/1.02 Georgia;letter-spacing:-.05em;margin:22px 0}
+h2{font-size:clamp(32px,5vw,52px)}
+.tag{font:bold 13px monospace;letter-spacing:2px;color:#a43f1e}
+p{max-width:670px}
+img,iframe{width:100%;display:block;border:0;border-radius:14px}
+iframe{aspect-ratio:16/9;background:#dde7e3}
+.map{height:680px}
+ol{padding-left:26px}ul{margin:6px 0 17px}
+footer{padding:32px 0}
