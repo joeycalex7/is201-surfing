@@ -9,10 +9,29 @@ header{border-top:6px solid #09635f}
 h1{margin-top:46px}
 .intro{border-left:4px solid #db8958;padding-left:18px;margin-bottom:24px}
 @media print{header,footer{display:none}body{font-size:12pt;background:white}h1{font-size:40pt;margin-top:0}section{padding:14px 0}}
+
+@media screen{
+body{background:#f8f6ee;color:#103942}
+header{align-items:center;border-top:0;border-bottom:0}
+header strong{letter-spacing:.1em;font:700 14px monospace}
+.profile{background:#073e4c;color:#fffaf0;border-radius:20px;padding:clamp(22px,5vw,56px);position:relative;overflow:hidden}
+.profile:after{content:"";position:absolute;right:-150px;bottom:-280px;width:430px;height:430px;border-radius:50%;box-shadow:0 0 0 1px #fff3,0 0 0 22px #073e4c,0 0 0 23px #fff3,0 0 0 44px #073e4c,0 0 0 45px #fff3,0 0 0 66px #073e4c,0 0 0 67px #fff3}
+.profile>*{position:relative;z-index:1}
+h1{font-size:clamp(44px,8.8vw,94px);margin:10px 0 20px}
+.intro{border:0;padding:0;max-width:590px;margin:0;color:#eef7f5}
+.profile small{color:#ffc69c;letter-spacing:2px;font:bold 12px monospace}
+section{padding:36px 0}
+h2{font:normal 29px Georgia;letter-spacing:-.03em;text-transform:none;padding:0}
+article{width:70%}
+.meta{color:#29655f}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px}
+@media(max-width:680px){section{display:block;padding:24px 0}article{width:auto}h2{margin-bottom:20px}.profile:after{display:none}header a{font-size:15px}}
+}
+@media print{.profile small{display:none}section{break-inside:avoid}}
 </style>
 <main><header><strong>JA &nbsp; / &nbsp; Résumé</strong><a href="scratch.html">Surfing notes ↗</a></header>
-<h1>Joey Alexander</h1><p class="intro">BYU undergraduate from Sacramento, California, with experience in social media marketing and two years of volunteer service in Peru. Interested in customer acquisition and global supply chains.</p>
+<div class="profile"><small>PROVO, UTAH &nbsp; / &nbsp; BYU</small><h1>Joey Alexander</h1><p class="intro">BYU undergraduate from Sacramento, California, with experience in social media marketing and two years of volunteer service in Peru. Interested in customer acquisition and global supply chains.</p></div>
 <section><h2>Education</h2><article><h3>Brigham Young University</h3><p class="meta">Provo, Utah · Expected graduation in <time datetime="2029-04">April 2029</time></p><p>Coursework in information systems, marketing, writing and rhetoric, Spanish, and French.</p><h3>Rocklin High School</h3><p class="meta">High school diploma · <time datetime="2023-06">June 2023</time></p></article></section>
-<section><h2>Experience</h2><article><h3>Alexander &amp; Martin Orthodontics</h3><p>Social media marketing · <time>2020</time>–<time>2024</time></p><p>Created social media posts to introduce prospective patients to the orthodontic practice.</p><h3>Volunteer missionary · Arequipa, Peru</h3><p>Served for two years with The Church of Jesus Christ of Latter-day Saints. Learned Spanish through daily conversations and teaching.</p></article></section>
+<section><h2>Experience</h2><article><h3>Alexander &amp; Martin Orthodontics</h3><p class="meta">Social media marketing · <time>2020</time>–<time>2024</time></p><p>Created social media posts to introduce prospective patients to the orthodontic practice.</p><h3>Volunteer missionary</h3><p class="meta">Arequipa, Peru · Two years</p><p>Served with The Church of Jesus Christ of Latter-day Saints. Learned Spanish through daily conversations and teaching.</p></article></section>
 <section><h2>Skills</h2><article><h3>Data and web</h3><p>Excel Solver, VBA, Tableau, HTML and CSS</p><h3>Languages</h3><p>English, Spanish and French</p></article></section>
-<footer><a href="scratch.html">Explore my surfing page →</a></footer></main></html>
+<footer><a href="scratch.html">Explore my surfing page →</a><a href="app.html">Try the board finder ↗</a></footer></main></html>
