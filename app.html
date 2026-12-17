@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Board finder | Pacific Notes</title>
+<style>
+*{box-sizing:border-box}body{background:#f9f5e9;color:#073947;font:17px/1.5 system-ui;margin:0}main{width:min(92%,970px);margin:30px auto}a{color:#075c60}h1,h2{font:normal clamp(42px,7vw,74px)/1 Georgia;letter-spacing:-.045em;margin:25px 0 14px}h2{font-size:39px}
+section{display:grid;grid-template-columns:1fr 1fr;gap:25px;margin-top:30px}label{display:block;font-weight:bold}select,button{font:inherit;border:1px solid #8ca7a5;border-radius:10px;padding:13px;width:100%;background:white;color:inherit;margin:6px 0 22px}button{background:#ffb286;cursor:pointer;border:0;font-weight:700}article{background:#064559;color:#fffaf0;border-radius:20px;padding:26px}small{letter-spacing:2px;color:#ffbc92}svg{width:100%;height:105px}button:hover{background:#ffa16c}@media(max-width:700px){section{grid-template-columns:1fr;gap:0}select{margin-bottom:12px}}
+</style>
+<main><a href="scratch.html">← Surfing notes</a><h1>Board finder</h1>What do you want out of your next session? Change any answer to compare boards.
+<section><form id="choices">
+<label>01 &nbsp; Experience<select id="skill"><option>Learning to stand</option><option>Riding down the line</option><option>Linking turns</option></select></label>
+<label>02 &nbsp; Wave shape<select id="wave"><option>Small and soft</option><option>Clean and rolling</option><option>Fast and steep</option></select></label>
+<label>03 &nbsp; Riding style<select id="styleChoice"><option>Glide and catch more waves</option><option>Balance glide and turns</option><option>Make quick turns</option></select></label>
+<button type="reset">Reset preferences</button></form>
+<article aria-live="polite"><small>YOUR MATCH</small><h2 id="board"></h2>
+<svg viewBox="0 0 400 110" aria-hidden="true"><g transform="translate(200 55) rotate(-7)"><path id="shape" fill="#ffe0b6"/><path id="stripe" stroke="#d65a32" stroke-width="4"/></g></svg>
+<p id="why"></p><small>TRADE-OFF</small><p id="trade"></p></article></section>
+<p>Use this as a starting point for board shape. For sizing, ask a local surf shop about volume and length for your build.</p></main>
+<script>
+const boards=[
+['Soft-top','A wide, buoyant platform gives you more time to get your feet under you.','Extra width makes quick rail changes harder.',176,38],
+['Longboard','A long waterline helps you paddle into waves early and glide through flat sections.','More length means slower direction changes.',190,30],
+['Mid-length','Moderate length gives you paddle power while keeping turns manageable.','Less glide than a longboard and a wider turning arc than a shortboard.',155,31],
+['Fish','A wide outline and split tail help carry speed across weaker sections while keeping the board lively.','The wide tail can feel loose on steep drops.',128,36],
+['Shortboard','A compact outline and narrow tail suit quick turns in a steep pocket.','Less foam means more paddling effort and later takeoffs.',135,28]
+];
+function update(){
+const [s,w,g]=Array.from(document.querySelectorAll('select'),e=>e.selectedIndex);
+let i=s===0?0:w===2?(s===2&&g>0?4:2):g===0?1:g===2&&w===0?3:g===2&&s===2?4:2;
+let [name,reason,cost,x,y]=boards[i];
+board.textContent=name;
+why.textContent=(w===2&&s===0?'For learning, look for gentle waves first. ':w===2&&i===2?'Choose a more tapered tail for steeper faces. ':'')+reason;
+trade.textContent=cost;
+const t=i===3?26:i===4?7:17;
+shape.setAttribute('d','M '+(-x)+' '+(-t)+' Q 0 '+(-y*1.6)+' '+(x-40)+' '+(-y*.65)+' Q '+(i<2?x:x-12)+' '+(i<2?-18:-10)+' '+x+' 0 Q '+(i<2?x:x-12)+' '+(i<2?18:10)+' '+(x-40)+' '+(y*.65)+' Q 0 '+(y*1.6)+' '+(-x)+' '+t+(i===3?' l 25 -26':'')+' Z');
+stripe.setAttribute('d','M '+(-x+ (i===3?25:0))+' 0 H '+x);
+}
+choices.onchange=update;choices.onreset=()=>setTimeout(update,0);update();
+</script></html>
